@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROFESSOR'S TOOL</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,800;0,900;1,900&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+min-height:100vh;
+padding:20px 16px;
+display:flex;
+align-items:center;
+justify-content:center;
+background:
+radial-gradient(ellipse at 50% 10%,#29200c,transparent 45%),
+radial-gradient(ellipse at 90% 90%,#082746,transparent 50%),
+#030405;
+font-family:Manrope,sans-serif;
+color:white;
+}
+
+/* CARD */
+.card{
+position:relative;
+isolation:isolate;
+width:100%;
+max-width:450px;
+padding:40px 23px;
+border:1px solid #51401e;
+border-radius:24px;
+background:#090b0e;
+text-align:center;
+box-shadow:0 0 35px rgba(0,0,0,.7);
+}
+
+/* ONE SINGLE GOLD LIGHT */
+.card-light{
+position:absolute;
+inset:-2px;
+z-index:-1;
+border-radius:25px;
+overflow:hidden;
+pointer-events:none;
+}
+
+.card-light::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+left:-50%;
+top:-50%;
+background:conic-gradient(
+transparent 0deg,
+transparent 345deg,
+#fff1ba 350deg,
+#e3a82f 355deg,
+transparent 360deg
+);
+animation:spin 4s linear infinite;
+}
+
+.card-light::after{
+content:"";
+position:absolute;
+inset:2px;
+border-radius:23px;
+background:#090b0e;
+}
+
+@keyframes spin{
+to{transform:rotate(360deg)}
+}
+
+/* HEADING */
+.crown{
+font-size:45px;
+margin-bottom:16px;
+filter:drop-shadow(0 0 15px #e6bd50);
+}
+
+h1{
+font-family:Montserrat,sans-serif;
+font-size:clamp(25px,7vw,34px);
+font-weight:900;
+font-style:italic;
+line-height:1.35;
+letter-spacing:1px;
+margin:0;
+background:linear-gradient(
+100deg,#b17c24,#fff4c7,#d5a747,#fff8dc
+);
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+}
+
+.subtitle{
+margin-top:14px;
+font-size:10px;
+font-weight:700;
+letter-spacing:3px;
+color:#aeb6c5;
+}
+
+.divider{
+height:1px;
+margin:29px 0;
+background:linear-gradient(
+90deg,transparent,#b58a37,#fff0b1,#b58a37,transparent
+);
+}
+
+/* PROFESSIONAL NEON LINK BOX */
+.input-wrap{
+position:relative;
+isolation:isolate;
+overflow:hidden;
+padding:2px;
+border-radius:13px;
+margin-bottom:24px;
+background:#10141c;
+border:1px solid rgba(0,174,255,.38);
+box-shadow:
+0 0 12px rgba(0,150,255,.08),
+inset 0 0 12px rgba(0,0,0,.65);
+}
+
+/* ONE CONTINUOUS MOVING NEON STREAK */
+.input-neon{
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+z-index:2;
+pointer-events:none;
+overflow:visible;
+filter:
+drop-shadow(0 0 3px #00c8ff)
+drop-shadow(0 0 7px rgba(0,174,255,.85));
+}
+
+.input-neon rect{
+fill:none;
+stroke:url(#blueLight);
+stroke-width:2.5;
+stroke-linecap:round;
+stroke-dasharray:65 935;
+stroke-dashoffset:0;
+animation:inputTravel 3.2s linear infinite;
+}
+
+@keyframes inputTravel{
+to{stroke-dashoffset:-1000}
+}
+
+input{
+position:relative;
+z-index:1;
+display:block;
+width:100%;
+padding:20px 15px;
+border:none;
+outline:none;
+border-radius:11px;
+background:#080b11;
+color:white;
+font-size:14px;
+font-family:Manrope,sans-serif;
+}
+
+input::placeholder{color:#8993a3}
+
+/* SMALL PREMIUM DOWNLOAD BUTTON */
+.button-wrap{
+position:relative;
+overflow:hidden;
+width:72%;
+max-width:240px;
+margin:0 auto;
+border-radius:11px;
+padding:1.5px;
+background:linear-gradient(
+120deg,#987027,#fff0ad,#b68a37
+);
+box-shadow:0 0 18px rgba(215,173,82,.15);
+}
+
+button{
+position:relative;
+overflow:hidden;
+width:100%;
+padding:14px 10px;
+border:0;
+border-radius:9px;
+background:linear-gradient(
+110deg,#17130c,#302411,#17130c
+);
+color:#f4d58c;
+font-family:Montserrat,sans-serif;
+font-size:12px;
+font-weight:900;
+letter-spacing:2px;
+cursor:pointer;
+}
+
+button::after{
+content:"";
+position:absolute;
+top:0;
+left:-60%;
+width:35%;
+height:100%;
+transform:skewX(-25deg);
+background:linear-gradient(
+90deg,transparent,rgba(255,255,255,.45),transparent
+);
+animation:shine 2.5s linear infinite;
+}
+
+@keyframes shine{
+to{left:150%}
+}
+
+/* PLATFORMS */
+.platforms{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:15px 20px;
+margin-top:29px;
+}
+
+.platforms span{
+font-size:10px;
+font-weight:800;
+letter-spacing:1.3px;
+color:#e0c16d;
+}
+
+footer{
+margin-top:35px;
+font-size:10px;
+letter-spacing:2px;
+color:#aeb6c5;
+}
+
+footer strong{color:#f0ce77}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="card-light"></div>
+
+<div class="crown">♛</div>
+
+<h1>PROFESSOR'S<br>TOOL</h1>
+
+<div class="subtitle">
+PREMIUM VIDEO DOWNLOADER
+</div>
+
+<div class="divider"></div>
+
+<div class="input-wrap">
+
+<input
+type="url"
+id="videoUrl"
+placeholder="Paste your video link here..."
+>
+
+<svg class="input-neon" viewBox="0 0 400 70" preserveAspectRatio="none">
+<defs>
+<linearGradient id="blueLight">
+<stop offset="0%" stop-color="#008cff"/>
+<stop offset="45%" stop-color="#b8f7ff"/>
+<stop offset="70%" stop-color="#00c8ff"/>
+<stop offset="100%" stop-color="#008cff"/>
+</linearGradient>
+</defs>
+
+<rect
+x="1.5"
+y="1.5"
+width="397"
+height="67"
+rx="11"
+pathLength="1000"
+/>
+</svg>
+
+</div>
+
+<div class="button-wrap">
+<button onclick="alert('Downloader engine coming soon!')">
+DOWNLOAD
+</button>
+</div>
+
+<div class="platforms">
+<span>TIKTOK</span>
+<span>INSTAGRAM</span>
+<span>YOUTUBE</span>
+<span>FACEBOOK</span>
+</div>
+
+<footer>
+POWERED BY <strong>MR.ABDULLAH</strong>
+</footer>
+
+</div>
+
+</body>
+</html>
