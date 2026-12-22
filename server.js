@@ -1,11 +1,15 @@
+
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors({
-  origin: "https://professorabdullah.github.io"
+  origin: [
+    "https://professorabdullah.github.io"
+  ]
 }));
 
 app.use(express.json({ limit: "10kb" }));
@@ -29,14 +33,7 @@ function findPlatform(hostname) {
   return null;
 }
 
-app.get("/", (req, res) => {
-  res.json({
-    name: "PROFESSOR'S TOOL",
-    message: "Backend server is running!",
-    status: "online"
-  });
-});
-
+// Backend health check
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -44,6 +41,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Video link inspection
 app.post("/api/inspect", (req, res) => {
   const { url } = req.body || {};
 
@@ -87,7 +85,7 @@ app.post("/api/inspect", (req, res) => {
     });
   }
 
-  return res.json({
+  res.json({
     success: true,
     platform,
     message: "Link recognized successfully.",
@@ -95,8 +93,17 @@ app.post("/api/inspect", (req, res) => {
   });
 });
 
+// Serve frontend files
+app.use(express.static(path.join(__dirname)));
+
+// Open homepage
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Start server
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
-    `PROFESSOR'S TOOL backend running on port ${PORT}`
+    `PROFESSOR'S TOOL is running on port ${PORT}`
   );
 });
