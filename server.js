@@ -6,6 +6,9 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const DOWNLOAD_API =
+  "https://social-media-downloader-nbjf.onrender.com";
+
 app.use(cors({
   origin: [
     "https://professorabdullah.github.io"
@@ -14,96 +17,179 @@ app.use(cors({
 
 app.use(express.json({ limit: "10kb" }));
 
-const platforms = {
-  youtube: ["youtube.com", "youtu.be"],
-  instagram: ["instagram.com"],
-  tiktok: ["tiktok.com"],
-  facebook: ["facebook.com", "fb.watch"]
-};
+// Validate video URL
+function validVideoUrl(value) {
+  try {
+    const url = new URL(value);
 
-function findPlatform(hostname) {
-  for (const [name, domains] of Object.entries(platforms)) {
-    if (domains.some(domain =>
-      hostname === domain ||
-      hostname.endsWith("." + domain)
-    )) {
-      return name;
-    }
+    return (
+      ["https:", "http:"].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
   }
-  return null;
 }
 
-// Backend health check
+// Forward request to downloader API
+async function callDownloader(endpoint, payload) {
+  const response = await fetch(
+    DOWNLOAD_API + endpoint,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(300000)
+    }
+  );
+
+  const text = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(
+      "Downloader service returned an invalid response."
+    );
+  }
+
+  if (!response.ok || data.error) {
+    throw new Error(
+      data.error || data.message ||
+      "Downloader service failed."
+    );
+  }
+
+  return data;
+}
+
+// Health check
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
-    message: "PROFESSOR'S TOOL API is working!"
+    message: "PROFESSOR'S TOOL API is online."
   });
 });
 
-// Video link inspection
-app.post("/api/inspect", (req, res) => {
-  const { url } = req.body || {};
-
-  if (!url || typeof url !== "string") {
-    return res.status(400).json({
-      success: false,
-      message: "Please provide a video URL."
-    });
-  }
-
-  let parsedUrl;
-
+// Get video information
+app.post("/api/info", async (req, res) => {
   try {
-    parsedUrl = new URL(url.trim());
-  } catch {
-    return res.status(400).json({
+    const { url } = req.body || {};
+
+    if (!url || !validVideoUrl(url)) {
+      return res.status(400).json({
+        success: false,
+        error: "Please provide a valid video URL."
+      });
+    }
+
+    const data = await callDownloader(
+      "/dl/info",
+      { url: url.trim() }
+    );
+
+    res.json({
+      success: true,
+      ...data
+    });
+
+  } catch (error) {
+    res.status(502).json({
       success: false,
-      message: "Invalid URL. Please check your link."
+      error: error.message
     });
   }
-
-  if (
-    !["https:", "http:"].includes(parsedUrl.protocol) ||
-    parsedUrl.username ||
-    parsedUrl.password
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "This URL format is not allowed."
-    });
-  }
-
-  const platform = findPlatform(
-    parsedUrl.hostname.toLowerCase()
-  );
-
-  if (!platform) {
-    return res.status(400).json({
-      success: false,
-      message: "This platform is not supported yet."
-    });
-  }
-
-  res.json({
-    success: true,
-    platform,
-    message: "Link recognized successfully.",
-    downloadReady: false
-  });
 });
 
-// Serve frontend files
+// Request video download
+app.post("/api/download", async (req, res) => {
+  try {
+    const { url, format_id } = req.body || {};
+
+    if (!url || !validVideoUrl(url)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid video URL."
+      });
+    }
+
+    if (
+      !format_id ||
+      typeof format_id !== "string" ||
+      format_id.length > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid video format."
+      });
+    }
+
+    const data = await callDownloader(
+      "/dl/download",
+      {
+        url: url.trim(),
+        format_id
+      }
+    );
+
+    if (!data.file_url) {
+      throw new Error(
+        "Download service did not return a file URL."
+      );
+    }
+
+    let fileUrl;
+
+    try {
+      fileUrl = new URL(
+        data.file_url,
+        DOWNLOAD_API
+      );
+
+      if (
+        fileUrl.protocol !== "https:" ||
+        fileUrl.origin !== DOWNLOAD_API
+      ) {
+        throw new Error("Invalid download file URL.");
+      }
+    } catch {
+      throw new Error("Invalid download file URL.");
+    }
+
+    res.json({
+      success: true,
+      file_url: fileUrl.toString(),
+      filename: data.filename || "download.mp4",
+      size: data.size || 0,
+      size_str: data.size_str || ""
+    });
+
+  } catch (error) {
+    res.status(502).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Serve frontend
 app.use(express.static(path.join(__dirname)));
 
-// Open homepage
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(
+    path.join(__dirname, "index.html")
+  );
 });
 
 // Start server
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
-    `PROFESSOR'S TOOL is running on port ${PORT}`
+    "PROFESSOR'S TOOL server running on port " + PORT
   );
 });
