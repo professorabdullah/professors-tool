@@ -30,7 +30,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .result{min-height:20px;margin-top:15px;font-size:12px;color:#e0c16d;overflow-wrap:anywhere;line-height:1.5}
 .video-box{display:none;margin-top:20px;text-align:left;padding:14px;border:1px solid #695326;border-radius:13px;background:#17140e}
 .thumbnail{display:none;width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:13px}
-.video-title{font-size:14px;font-weight:bold;line-height:1.5;color:#ffe1a0}
+.video-title{font-size:14px;font-weight:bold;line-height:1.5;color:#ffe1a0;overflow-wrap:anywhere}
 .video-details{color:#aaa;font-size:11px;margin-top:8px;line-height:1.5}
 select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px solid #81652e;color:white;border-radius:8px;outline:none}
 .download-btn{width:100%;padding:14px;margin-top:13px;border-radius:9px;background:#c69a40;border:none;color:#080808;font-weight:900}
@@ -51,25 +51,29 @@ select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px sol
   <div class="input-wrap">
     <input type="url" id="videoUrl" placeholder="Paste YouTube, Instagram, TikTok or Facebook link..." autocomplete="off">
   </div>
-  <button class="main-btn" id="infoBtn">GET VIDEO INFORMATION</button>
-  <div class="result" id="result"></div>
+  <button class="main-btn" id="infoBtn" type="button">GET VIDEO INFORMATION</button>
+  <div class="result" id="result" role="status" aria-live="polite"></div>
   <section class="video-box" id="videoBox">
     <img class="thumbnail" id="thumbnail" alt="Video thumbnail">
     <div class="video-title" id="videoTitle"></div>
     <div class="video-details" id="videoDetails"></div>
-    <select id="formatSelect"></select>
-    <button class="download-btn" id="downloadBtn" disabled>DOWNLOAD VIDEO</button>
-    <a id="downloadFile" class="download-file" href="#" target="_blank" rel="noopener"></a>
+    <select id="formatSelect" aria-label="Select video quality"></select>
+    <button class="download-btn" id="downloadBtn" type="button" disabled>DOWNLOAD VIDEO</button>
+    <a id="downloadFile" class="download-file" href="#" target="_blank" rel="noopener">DOWNLOAD READY</a>
   </section>
   <div class="platforms"><span>YouTube</span><span>Instagram</span><span>TikTok</span><span>Facebook</span></div>
   <footer class="footer">POWERED BY MR.ABDULLAH</footer>
 </main>
+
 <script>
 "use strict";
 
+/*
+  ALL platforms now use the same Python downloader engine.
+  The old Facebook proxy and third-party Facebook API have been removed
+  from this frontend.
+*/
 const ENGINE_URL = "https://professors-tool-downloader-engine.onrender.com";
-const FACEBOOK_API = "https://professors-tool.onrender.com";
-const OLD_FACEBOOK_API = "https://social-media-downloader-nbjf.onrender.com";
 
 const videoUrl = document.getElementById("videoUrl");
 const infoBtn = document.getElementById("infoBtn");
@@ -112,14 +116,9 @@ function getPlatform(url) {
   if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.watch" || host.endsWith(".fb.watch")) return "Facebook";
   throw new Error("This platform is not supported.");
 }
-function getApiUrl(platform, action) {
-  if (platform === "Facebook") {
-    return FACEBOOK_API + (action === "info" ? "/api/info" : "/api/download");
-  }
+function getApiUrl(action) {
   return ENGINE_URL + (action === "info" ? "/dl/info" : "/dl/download");
 }
-
-// Shows the real HTTP status and server response instead of hiding it as "Request failed".
 async function apiRequest(url, body) {
   let response;
   try {
@@ -132,7 +131,7 @@ async function apiRequest(url, body) {
       body: JSON.stringify(body)
     });
   } catch (error) {
-    throw new Error("NETWORK/CORS ERROR: " + (error.message || "Could not reach API") + " | API: " + url);
+    throw new Error("Cannot connect to downloader engine. Check engine status/CORS. " + (error.message || ""));
   }
 
   const raw = await response.text();
@@ -140,16 +139,14 @@ async function apiRequest(url, body) {
   try {
     data = JSON.parse(raw);
   } catch {
-    throw new Error("HTTP " + response.status + " | NON-JSON RESPONSE: " + raw.slice(0, 500));
+    throw new Error("HTTP " + response.status + ": Server returned a non-JSON response: " + raw.slice(0, 250));
   }
 
-  if (!response.ok || data.success === false) {
-    const serverMessage = data.error || data.message || data.detail || data.reason || "No error message returned";
-    throw new Error("HTTP " + response.status + " | " + serverMessage + " | RESPONSE: " + raw.slice(0, 500));
+  if (!response.ok || data.success === false || data.error) {
+    throw new Error("HTTP " + response.status + ": " + (data.detail || data.error || data.message || "Request failed."));
   }
   return data;
 }
-
 function getVideoFormats(data) {
   const formats = Array.isArray(data.formats) ? data.formats : [];
   return formats.filter(format => {
@@ -182,13 +179,17 @@ infoBtn.addEventListener("click", async () => {
 
   currentVideoUrl = url;
   infoBtn.disabled = true;
-  showMessage("Connecting to " + currentPlatform + "...");
+  showMessage("Connecting to " + currentPlatform + " downloader...");
 
   try {
-    const data = await apiRequest(getApiUrl(currentPlatform, "info"), { url });
+    const data = await apiRequest(getApiUrl("info"), { url });
 
     videoTitle.textContent = data.title || "Untitled video";
-    videoDetails.textContent = [data.platform || currentPlatform, data.uploader || "", data.duration_str || ""].filter(Boolean).join(" • ");
+    videoDetails.textContent = [
+      data.platform || currentPlatform,
+      data.uploader || "",
+      data.duration_str || ""
+    ].filter(Boolean).join(" • ");
 
     if (data.thumbnail) {
       try {
@@ -202,13 +203,16 @@ infoBtn.addEventListener("click", async () => {
 
     const formats = getVideoFormats(data);
     if (!formats.length) {
-      throw new Error(currentPlatform + " returned no downloadable video format. The API may only be returning audio-only data.");
+      throw new Error("No downloadable video quality was returned. The engine may not support this link or returned audio-only data.");
     }
 
     formats.forEach(format => {
       const option = document.createElement("option");
       option.value = String(format.format_id);
-      option.textContent = (format.quality || format.resolution || "Video") + " • " + (format.ext || "mp4") + " • " + (format.filesize_str || "Unknown");
+      option.textContent =
+        (format.quality || format.resolution || "Video") +
+        " • " + (format.ext || "mp4") +
+        " • " + (format.filesize_str || "Unknown size");
       formatSelect.appendChild(option);
     });
 
@@ -218,7 +222,7 @@ infoBtn.addEventListener("click", async () => {
   } catch (error) {
     currentVideoUrl = "";
     currentPlatform = "";
-    showError(error.message || "Connection failed.");
+    showError(error.message || "Could not load video information.");
   } finally {
     infoBtn.disabled = false;
   }
@@ -235,15 +239,14 @@ downloadBtn.addEventListener("click", async () => {
   showMessage("Preparing your download...");
 
   try {
-    const data = await apiRequest(getApiUrl(currentPlatform, "download"), {
+    const data = await apiRequest(getApiUrl("download"), {
       url: currentVideoUrl,
       format_id: formatSelect.value
     });
 
     if (!data.file_url) throw new Error("Server did not return a download link.");
 
-    const fileUrl = new URL(data.file_url, currentPlatform === "Facebook" ? OLD_FACEBOOK_API : ENGINE_URL);
-    if (fileUrl.hostname === "localhost" || fileUrl.hostname === "127.0.0.1") throw new Error("Invalid download link.");
+    const fileUrl = new URL(data.file_url, ENGINE_URL);
     if (fileUrl.protocol !== "https:") throw new Error("Invalid download link.");
 
     downloadFile.href = fileUrl.href;
@@ -264,170 +267,5 @@ videoUrl.addEventListener("input", () => {
   result.textContent = "";
 });
 </script>
-</body>
-</html>
-const parsed = new URL(url);
-
-    if (parsed.protocol !== "https:") {
-      throw new Error("Please enter a valid HTTPS link.");
-    }
-
-    currentPlatform = getPlatform(url);
-
-  } catch (error) {
-    showError(error.message || "Invalid video URL.");
-    return;
-  }
-
-  currentVideoUrl = url;
-  infoBtn.disabled = true;
-
-  showMessage("Connecting to " + currentPlatform + "...");
-
-  try {
-    const data = await apiRequest(
-      getApiUrl(currentPlatform, "info"),
-      { url }
-    );
-
-    videoTitle.textContent =
-      data.title || "Untitled video";
-
-    videoDetails.textContent = [
-      data.platform || currentPlatform,
-      data.uploader || "",
-      data.duration_str || ""
-    ].filter(Boolean).join(" • ");
-
-    if (data.thumbnail) {
-      try {
-        const imageUrl = new URL(data.thumbnail);
-
-        if (imageUrl.protocol === "https:") {
-          thumbnail.src = imageUrl.href;
-          thumbnail.style.display = "block";
-        }
-      } catch {}
-    }
-
-    const formats = getVideoFormats(data);
-
-    if (!formats.length) {
-      throw new Error(
-        currentPlatform +
-        " API returned no video quality. It may have returned audio-only data. The downloader backend needs to provide a video format."
-      );
-    }
-
-    formats.forEach(format => {
-      const option = document.createElement("option");
-
-      option.value = String(format.format_id);
-
-      option.textContent =
-        (format.quality || format.resolution || "Video") +
-        " • " + (format.ext || "mp4") +
-        " • " + (format.filesize_str || "Unknown");
-
-      formatSelect.appendChild(option);
-    });
-
-    videoBox.style.display = "block";
-    downloadBtn.disabled = false;
-
-    showMessage(
-      "Video information loaded successfully!"
-    );
-
-  } catch (error) {
-    currentVideoUrl = "";
-    currentPlatform = "";
-
-    showError(
-      error.message || "Connection failed."
-    );
-
-  } finally {
-    infoBtn.disabled = false;
-  }
-});
-
-// DOWNLOAD VIDEO
-downloadBtn.addEventListener("click", async () => {
-  if (!currentVideoUrl) {
-    showError("Please get video information first.");
-    return;
-  }
-
-  downloadBtn.disabled = true;
-  downloadFile.style.display = "none";
-
-  showMessage("Preparing your download...");
-
-  try {
-    const data = await apiRequest(
-      getApiUrl(currentPlatform, "download"),
-      {
-        url: currentVideoUrl,
-        format_id: formatSelect.value
-      }
-    );
-
-    if (!data.file_url) {
-      throw new Error(
-        "Server did not return a download link."
-      );
-    }
-
-    const fileUrl = new URL(
-      data.file_url,
-      currentPlatform === "Facebook"
-        ? OLD_FACEBOOK_API
-        : ENGINE_URL
-    );
-
-    if (
-      fileUrl.hostname === "localhost" ||
-      fileUrl.hostname === "127.0.0.1"
-    ) {
-      throw new Error("Invalid download link.");
-    }
-
-    if (fileUrl.protocol !== "https:") {
-      throw new Error("Invalid download link.");
-    }
-
-    downloadFile.href = fileUrl.href;
-
-    downloadFile.textContent =
-      "DOWNLOAD READY • " +
-      (data.filename || "Open video file");
-
-    downloadFile.style.display = "block";
-
-    showMessage("Your download is ready!");
-
-  } catch (error) {
-    showError(
-      error.message || "Download failed."
-    );
-
-  } finally {
-    downloadBtn.disabled = false;
-  }
-});
-
-// RESET WHEN LINK CHANGES
-videoUrl.addEventListener("input", () => {
-  currentVideoUrl = "";
-  currentPlatform = "";
-
-  resetVideo();
-
-  result.textContent = "";
-});
-
-</script>
-
 </body>
 </html>
