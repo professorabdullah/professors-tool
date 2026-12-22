@@ -1,6 +1,373 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>PROFESSOR'S TOOL</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #252015 0%, #0b0b0b 48%, #050505 100%);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  padding: 30px 23px;
+  border-radius: 22px;
+  background: #101010;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  box-shadow: 0 15px 55px #000;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -100%;
+  background: conic-gradient(
+    transparent 0deg,
+    #b88b29 65deg,
+    #ffe5a0 90deg,
+    transparent 130deg,
+    transparent 360deg
+  );
+  animation: goldRotate 5s linear infinite;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: 20px;
+  background: #101010;
+}
+
+@keyframes goldRotate {
+  to { transform: rotate(360deg); }
+}
+
+.crown {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: clamp(25px, 7vw, 32px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg,#ffe6a1,#bd8a25,#fff1bd);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 9px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#bd963e,transparent);
+  margin: 24px 0;
+}
+
+.section-label {
+  color: #d9bd78;
+  font-size: 12px;
+  text-align: left;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+
+.input-wrap {
+  position: relative;
+  padding: 2px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 17px;
+}
+
+.input-wrap::before {
+  content: "";
+  position: absolute;
+  width: 200%;
+  height: 300%;
+  left: -50%;
+  top: -100%;
+  background: conic-gradient(
+    transparent 0deg,
+    transparent 250deg,
+    #00aaff 285deg,
+    #7cf4ff 305deg,
+    transparent 330deg,
+    transparent 360deg
+  );
+  animation: neonRotate 3s linear infinite;
+}
+
+@keyframes neonRotate {
+  to { transform: rotate(360deg); }
+}
+
+.input-wrap input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 52px;
+  background: #080b10;
+  border: none;
+  outline: none;
+  border-radius: 10px;
+  color: #fff;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+input::placeholder {
+  color: #888;
+}
+
+button, select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.main-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(100deg,#a87919,#ffe2a0,#b98522);
+  color: #171008;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 1px;
+  transition: .2s;
+}
+
+.main-btn:active {
+  transform: scale(.98);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.result {
+  min-height: 20px;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #e0c16d;
+  overflow-wrap: anywhere;
+}
+
+.video-box {
+  display: none;
+  margin-top: 20px;
+  text-align: left;
+  padding: 14px;
+  border: 1px solid #695326;
+  border-radius: 13px;
+  background: #17140e;
+}
+
+.thumbnail {
+  display: none;
+  width: 100%;
+  max-height: 190px;
+  object-fit: cover;
+  border-radius: 9px;
+  margin-bottom: 13px;
+}
+
+.video-title {
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.5;
+  color: #ffe1a0;
+}
+
+.video-details {
+  color: #aaa;
+  font-size: 11px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 16px;
+  background: #080808;
+  border: 1px solid #81652e;
+  color: white;
+  border-radius: 8px;
+  outline: none;
+}
+
+.download-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 13px;
+  border-radius: 9px;
+  background: #c69a40;
+  border: none;
+  color: #080808;
+  font-weight: 900;
+}
+
+.download-file {
+  display: none;
+  margin-top: 13px;
+  text-align: center;
+  padding: 13px;
+  background: #173b28;
+  border: 1px solid #48a56c;
+  border-radius: 9px;
+  color: #baffd1;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.platforms {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+  color: #b8b8b8;
+  font-size: 11px;
+}
+
+.platforms span {
+  border: 1px solid #353535;
+  border-radius: 20px;
+  padding: 7px 11px;
+}
+
+.footer {
+  margin-top: 27px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8c7546;
+}
+
+@media(max-width:380px) {
+  .card { padding: 25px 16px; }
+  .platforms { gap: 7px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="card">
+
+  <div class="crown">👑</div>
+
+  <h1>PROFESSOR'S TOOL</h1>
+
+  <p class="subtitle">PREMIUM VIDEO DOWNLOADER</p>
+
+  <div class="divider"></div>
+
+  <p class="section-label">PASTE YOUR VIDEO LINK</p>
+
+  <div class="input-wrap">
+    <input
+      type="url"
+      id="videoUrl"
+      placeholder="Paste YouTube, Instagram, TikTok or Facebook link..."
+      autocomplete="off"
+    >
+  </div>
+
+  <button class="main-btn" id="infoBtn">
+    GET VIDEO INFORMATION
+  </button>
+
+  <div class="result" id="result"></div>
+
+  <section class="video-box" id="videoBox">
+
+    <img
+      class="thumbnail"
+      id="thumbnail"
+      alt="Video thumbnail"
+    >
+
+    <div class="video-title" id="videoTitle"></div>
+
+    <div class="video-details" id="videoDetails"></div>
+
+    <select id="formatSelect"></select>
+
+    <button class="download-btn" id="downloadBtn" disabled>
+      DOWNLOAD VIDEO
+    </button>
+
+    <a
+      id="downloadFile"
+      class="download-file"
+      href="#"
+      target="_blank"
+      rel="noopener"
+    ></a>
+
+  </section>
+
+  <div class="platforms">
+    <span>YouTube</span>
+    <span>Instagram</span>
+    <span>TikTok</span>
+    <span>Facebook</span>
+  </div>
+
+  <footer class="footer">
+    POWERED BY MR.ABDULLAH
+  </footer>
+
+</main>
+
 <script>
-const ENGINE_URL = "https://professors-tool-downloader-engine.onrender.com";
+"use strict";
+
+const ENGINE_URL =
+  "https://professors-tool-downloader-engine.onrender.com";
+
+const FACEBOOK_API =
+  "https://social-media-downloader-nbjf.onrender.com";
 
 const videoUrl = document.getElementById("videoUrl");
 const infoBtn = document.getElementById("infoBtn");
@@ -32,6 +399,7 @@ function resetVideo() {
   thumbnail.style.display = "none";
   thumbnail.removeAttribute("src");
   formatSelect.innerHTML = "";
+  downloadBtn.disabled = true;
 }
 
 function getPlatform(url) {
@@ -49,8 +417,11 @@ function getPlatform(url) {
     return "TikTok";
   }
 
-  if (host === "facebook.com" || host.endsWith(".facebook.com") ||
-      host === "fb.watch") {
+  if (
+    host === "facebook.com" ||
+    host.endsWith(".facebook.com") ||
+    host === "fb.watch"
+  ) {
     return "Facebook";
   }
 
@@ -58,11 +429,15 @@ function getPlatform(url) {
 }
 
 function getApiUrl(platform, action) {
+  const endpoint = action === "info"
+    ? "/dl/info"
+    : "/dl/download";
+
   if (platform === "Facebook") {
-    return action === "info" ? "/api/info" : "/api/download";
+    return FACEBOOK_API + endpoint;
   }
 
-  return ENGINE_URL + (action === "info" ? "/dl/info" : "/dl/download");
+  return ENGINE_URL + endpoint;
 }
 
 async function apiRequest(url, body) {
@@ -74,7 +449,15 @@ async function apiRequest(url, body) {
     body: JSON.stringify(body)
   });
 
-  const data = await response.json();
+  const text = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("Server returned an invalid response.");
+  }
 
   if (!response.ok || !data.success) {
     throw new Error(
@@ -122,13 +505,11 @@ infoBtn.addEventListener("click", async () => {
 
     videoTitle.textContent = data.title || "Untitled video";
 
-    const details = [
+    videoDetails.textContent = [
       data.platform || currentPlatform,
       data.uploader || "",
       data.duration_str || ""
-    ].filter(Boolean);
-
-    videoDetails.textContent = details.join(" • ");
+    ].filter(Boolean).join(" • ");
 
     if (data.thumbnail) {
       try {
@@ -145,11 +526,11 @@ infoBtn.addEventListener("click", async () => {
       ? data.formats
       : [];
 
-    if (formats.length === 0) {
+    if (!formats.length) {
       throw new Error("No downloadable video quality found.");
     }
 
-    formats.forEach((format) => {
+    formats.forEach(format => {
       const option = document.createElement("option");
 
       option.value = format.format_id;
@@ -163,11 +544,13 @@ infoBtn.addEventListener("click", async () => {
     });
 
     videoBox.style.display = "block";
+    downloadBtn.disabled = false;
 
     showMessage("Video information loaded successfully!");
 
   } catch (error) {
     currentVideoUrl = "";
+    currentPlatform = "";
     showError(error.message || "Connection failed.");
   } finally {
     infoBtn.disabled = false;
@@ -186,6 +569,10 @@ downloadBtn.addEventListener("click", async () => {
   showMessage("Preparing your download...");
 
   try {
+    const base = currentPlatform === "Facebook"
+      ? FACEBOOK_API
+      : ENGINE_URL;
+
     const data = await apiRequest(
       getApiUrl(currentPlatform, "download"),
       {
@@ -194,13 +581,25 @@ downloadBtn.addEventListener("click", async () => {
       }
     );
 
-    const fileUrl = new URL(data.file_url);
+    if (!data.file_url) {
+      throw new Error("Server did not return a download link.");
+    }
+
+    let fileUrl = new URL(data.file_url, base);
+
+    if (
+      fileUrl.hostname === "localhost" ||
+      fileUrl.hostname === "127.0.0.1"
+    ) {
+      fileUrl = new URL(fileUrl.pathname, base);
+    }
 
     if (fileUrl.protocol !== "https:") {
       throw new Error("Invalid download link.");
     }
 
     downloadFile.href = fileUrl.href;
+
     downloadFile.textContent =
       "DOWNLOAD READY • " +
       (data.filename || "Open video file");
@@ -222,5 +621,7 @@ videoUrl.addEventListener("input", () => {
   resetVideo();
   result.textContent = "";
 });
-      </script>
-      
+</script>
+
+</body>
+</html>
