@@ -363,10 +363,16 @@ select {
 <script>
 "use strict";
 
+// NEW PYTHON ENGINE
 const ENGINE_URL =
   "https://professors-tool-downloader-engine.onrender.com";
 
+// FACEBOOK NODE.JS SERVER
 const FACEBOOK_API =
+  "https://professors-tool.onrender.com";
+
+// OLD FACEBOOK DOWNLOAD SERVICE
+const OLD_FACEBOOK_API =
   "https://social-media-downloader-nbjf.onrender.com";
 
 const videoUrl = document.getElementById("videoUrl");
@@ -405,22 +411,33 @@ function resetVideo() {
 function getPlatform(url) {
   const host = new URL(url).hostname.toLowerCase();
 
-  if (host === "youtu.be" || host.endsWith("youtube.com")) {
+  if (
+    host === "youtu.be" ||
+    host === "youtube.com" ||
+    host.endsWith(".youtube.com")
+  ) {
     return "YouTube";
   }
 
-  if (host === "instagram.com" || host.endsWith(".instagram.com")) {
+  if (
+    host === "instagram.com" ||
+    host.endsWith(".instagram.com")
+  ) {
     return "Instagram";
   }
 
-  if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
+  if (
+    host === "tiktok.com" ||
+    host.endsWith(".tiktok.com")
+  ) {
     return "TikTok";
   }
 
   if (
     host === "facebook.com" ||
     host.endsWith(".facebook.com") ||
-    host === "fb.watch"
+    host === "fb.watch" ||
+    host === "m.facebook.com"
   ) {
     return "Facebook";
   }
@@ -428,23 +445,29 @@ function getPlatform(url) {
   throw new Error("This platform is not supported.");
 }
 
+// CORRECT API ROUTES
 function getApiUrl(platform, action) {
-  const endpoint = action === "info"
-    ? "/dl/info"
-    : "/dl/download";
 
   if (platform === "Facebook") {
-    return FACEBOOK_API + endpoint;
+    return FACEBOOK_API +
+      (action === "info"
+        ? "/api/info"
+        : "/api/download");
   }
 
-  return ENGINE_URL + endpoint;
+  return ENGINE_URL +
+    (action === "info"
+      ? "/dl/info"
+      : "/dl/download");
 }
 
 async function apiRequest(url, body) {
+
   const response = await fetch(url, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "Accept": "application/json"
     },
     body: JSON.stringify(body)
   });
@@ -456,19 +479,26 @@ async function apiRequest(url, body) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("Server returned an invalid response.");
+    throw new Error(
+      "Server returned an invalid response."
+    );
   }
 
-  if (!response.ok || !data.success) {
+  if (!response.ok || data.success === false) {
     throw new Error(
-      data.detail || data.error || "Request failed."
+      data.detail ||
+      data.error ||
+      data.message ||
+      "Request failed."
     );
   }
 
   return data;
 }
 
+// GET VIDEO INFORMATION
 infoBtn.addEventListener("click", async () => {
+
   const url = videoUrl.value.trim();
 
   resetVideo();
@@ -498,12 +528,14 @@ infoBtn.addEventListener("click", async () => {
   showMessage("Connecting to " + currentPlatform + "...");
 
   try {
+
     const data = await apiRequest(
       getApiUrl(currentPlatform, "info"),
       { url }
     );
 
-    videoTitle.textContent = data.title || "Untitled video";
+    videoTitle.textContent =
+      data.title || "Untitled video";
 
     videoDetails.textContent = [
       data.platform || currentPlatform,
@@ -527,13 +559,16 @@ infoBtn.addEventListener("click", async () => {
       : [];
 
     if (!formats.length) {
-      throw new Error("No downloadable video quality found.");
+      throw new Error(
+        "No downloadable video quality found."
+      );
     }
 
     formats.forEach(format => {
+
       const option = document.createElement("option");
 
-      option.value = format.format_id;
+      option.value = String(format.format_id);
 
       option.textContent =
         (format.quality || "Available") +
@@ -546,20 +581,31 @@ infoBtn.addEventListener("click", async () => {
     videoBox.style.display = "block";
     downloadBtn.disabled = false;
 
-    showMessage("Video information loaded successfully!");
+    showMessage(
+      "Video information loaded successfully!"
+    );
 
   } catch (error) {
+
     currentVideoUrl = "";
     currentPlatform = "";
-    showError(error.message || "Connection failed.");
+
+    showError(
+      error.message || "Connection failed."
+    );
+
   } finally {
     infoBtn.disabled = false;
   }
 });
 
+// DOWNLOAD VIDEO
 downloadBtn.addEventListener("click", async () => {
+
   if (!currentVideoUrl) {
-    showError("Please get video information first.");
+    showError(
+      "Please get video information first."
+    );
     return;
   }
 
@@ -569,9 +615,6 @@ downloadBtn.addEventListener("click", async () => {
   showMessage("Preparing your download...");
 
   try {
-    const base = currentPlatform === "Facebook"
-      ? FACEBOOK_API
-      : ENGINE_URL;
 
     const data = await apiRequest(
       getApiUrl(currentPlatform, "download"),
@@ -582,16 +625,23 @@ downloadBtn.addEventListener("click", async () => {
     );
 
     if (!data.file_url) {
-      throw new Error("Server did not return a download link.");
+      throw new Error(
+        "Server did not return a download link."
+      );
     }
 
-    let fileUrl = new URL(data.file_url, base);
+    let fileUrl = new URL(
+      data.file_url,
+      currentPlatform === "Facebook"
+        ? OLD_FACEBOOK_API
+        : ENGINE_URL
+    );
 
     if (
       fileUrl.hostname === "localhost" ||
       fileUrl.hostname === "127.0.0.1"
     ) {
-      fileUrl = new URL(fileUrl.pathname, base);
+      throw new Error("Invalid download link.");
     }
 
     if (fileUrl.protocol !== "https:") {
@@ -609,18 +659,27 @@ downloadBtn.addEventListener("click", async () => {
     showMessage("Your download is ready!");
 
   } catch (error) {
-    showError(error.message || "Download failed.");
+
+    showError(
+      error.message || "Download failed."
+    );
+
   } finally {
     downloadBtn.disabled = false;
   }
 });
 
+// RESET WHEN LINK CHANGES
 videoUrl.addEventListener("input", () => {
+
   currentVideoUrl = "";
   currentPlatform = "";
+
   resetVideo();
+
   result.textContent = "";
 });
+
 </script>
 
 </body>
