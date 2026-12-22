@@ -2,388 +2,620 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050505">
-  <title>PROFESSOR'S TOOL | Premium Video Downloader</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030303">
+<title>PROFESSOR'S TOOL</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 25px 15px;
-      background:
-        radial-gradient(ellipse at 15% 85%, #061b25 0%, transparent 40%),
-        radial-gradient(ellipse at 85% 15%, #211908 0%, transparent 40%),
-        #030303;
-      color: white;
-      font-family: 'Manrope', sans-serif;
-    }
+body {
+  min-height: 100vh;
+  padding: 25px 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 15% 85%, #061b25, transparent 40%),
+    radial-gradient(ellipse at 85% 15%, #211908, transparent 40%),
+    #030303;
+  color: white;
+  font-family: 'Manrope', sans-serif;
+}
 
-    @property --angle {
-      syntax: '<angle>';
-      initial-value: 0deg;
-      inherits: false;
-    }
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
 
-    .card {
-      width: 100%;
-      max-width: 630px;
-      min-height: 700px;
-      position: relative;
-      isolation: isolate;
-      padding: 75px 28px 55px;
-      border-radius: 42px;
-      background: #050505;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      overflow: hidden;
-      box-shadow: 0 0 60px rgba(0,0,0,.8);
-    }
+.card {
+  width: 100%;
+  max-width: 630px;
+  min-height: 700px;
+  position: relative;
+  isolation: isolate;
+  padding: 75px 28px 55px;
+  border-radius: 42px;
+  background: #050505;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,.8);
+}
 
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      padding: 1.5px;
-      border-radius: inherit;
-      background: conic-gradient(
-        from var(--angle),
-        transparent 0deg,
-        transparent 285deg,
-        #725a24 315deg,
-        #ffe7a0 340deg,
-        #c49b43 350deg,
-        transparent 360deg
-      );
-      -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-      animation: goldRotate 5s linear infinite;
-      z-index: -1;
-    }
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    transparent 285deg,
+    #725a24 315deg,
+    #ffe7a0 340deg,
+    #c49b43 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: goldRotate 5s linear infinite;
+  z-index: -1;
+}
 
-    @keyframes goldRotate {
-      to { --angle: 360deg; }
-    }
+@keyframes goldRotate {
+  to { --angle: 360deg; }
+}
 
-    .crown {
-      font-size: 65px;
-      color: #d7b65f;
-      text-shadow: 0 0 25px rgba(218,184,98,.35);
-      margin-bottom: 40px;
-      line-height: 1;
-    }
+.crown {
+  font-size: 65px;
+  color: #d7b65f;
+  text-shadow: 0 0 25px rgba(218,184,98,.35);
+  margin-bottom: 40px;
+  line-height: 1;
+}
 
-    h1 {
-      font-size: clamp(30px, 7vw, 46px);
-      font-weight: 800;
-      font-style: italic;
-      letter-spacing: 1px;
-      line-height: 1.35;
-      background: linear-gradient(
-        110deg,
-        #8c6b2e,
-        #f9e7a7,
-        #b18a3e,
-        #f9e7a7
-      );
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: goldText 5s linear infinite;
-    }
+h1 {
+  font-size: clamp(30px, 7vw, 46px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 1px;
+  line-height: 1.35;
+  background: linear-gradient(
+    110deg,
+    #8c6b2e,
+    #f9e7a7,
+    #b18a3e,
+    #f9e7a7
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldText 5s linear infinite;
+}
 
-    @keyframes goldText {
-      to { background-position: 200% center; }
-    }
+@keyframes goldText {
+  to { background-position: 200% center; }
+}
 
-    .subtitle {
-      margin-top: 17px;
-      color: #d7bd7a;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 4px;
-    }
+.subtitle {
+  margin-top: 17px;
+  color: #d7bd7a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
 
-    .divider {
-      width: 75%;
-      height: 1px;
-      margin: 34px 0 38px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        #b18b42,
-        #f6df9b,
-        #b18b42,
-        transparent
-      );
-    }
+.divider {
+  width: 75%;
+  height: 1px;
+  margin: 34px 0 38px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b18b42,
+    #f6df9b,
+    #b18b42,
+    transparent
+  );
+}
 
-    .input-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 470px;
-      padding: 2px;
-      border-radius: 13px;
-      overflow: hidden;
-      isolation: isolate;
-    }
+.input-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  padding: 2px;
+  border-radius: 13px;
+  overflow: hidden;
+  isolation: isolate;
+}
 
-    .input-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -100%;
-      background: conic-gradient(
-        from var(--angle),
-        transparent 0deg,
-        transparent 300deg,
-        #00aaff 325deg,
-        #8cecff 345deg,
-        transparent 360deg
-      );
-      animation: blueRotate 3s linear infinite;
-      z-index: -1;
-    }
+.input-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    transparent 300deg,
+    #00aaff 325deg,
+    #8cecff 345deg,
+    transparent 360deg
+  );
+  animation: blueRotate 3s linear infinite;
+  z-index: -1;
+}
 
-    @keyframes blueRotate {
-      to { --angle: 360deg; }
-    }
+@keyframes blueRotate {
+  to { --angle: 360deg; }
+}
 
-    .input-wrap input {
-      display: block;
-      width: 100%;
-      height: 57px;
-      border: none;
-      outline: none;
-      border-radius: 11px;
-      background: #080b0e;
-      color: white;
-      padding: 0 18px;
-      font-family: inherit;
-      font-size: 13px;
-      letter-spacing: .3px;
-    }
+.input-wrap input {
+  display: block;
+  width: 100%;
+  height: 57px;
+  border: none;
+  outline: none;
+  border-radius: 11px;
+  background: #080b0e;
+  color: white;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 13px;
+}
 
-    .input-wrap input::placeholder {
-      color: #777d83;
-    }
+.input-wrap input::placeholder {
+  color: #777d83;
+}
 
-    .download-btn {
-      width: 72%;
-      max-width: 330px;
-      margin-top: 27px;
-      padding: 14px 18px;
-      border: 1px solid #b18b42;
-      border-radius: 10px;
-      background: linear-gradient(110deg, #9b762f, #e6cb83, #a27c36);
-      color: #090909;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(190,151,65,.12);
-      transition: .25s ease;
-    }
+.action-btn {
+  width: 72%;
+  max-width: 330px;
+  margin-top: 27px;
+  padding: 14px 18px;
+  border: 1px solid #b18b42;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #9b762f, #e6cb83, #a27c36);
+  color: #090909;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: .25s ease;
+}
 
-    .download-btn:hover {
-      box-shadow: 0 0 28px rgba(226,190,103,.35);
-      transform: translateY(-2px);
-    }
+.action-btn:hover {
+  box-shadow: 0 0 28px rgba(226,190,103,.35);
+  transform: translateY(-2px);
+}
 
-    .download-btn:disabled {
-      opacity: .65;
-      cursor: wait;
-      transform: none;
-    }
+.action-btn:disabled {
+  opacity: .55;
+  cursor: wait;
+  transform: none;
+}
 
-    #result {
-      width: 100%;
-      max-width: 470px;
-      min-height: 24px;
-      margin-top: 20px;
-      color: #e0c16d;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
+#result {
+  width: 100%;
+  max-width: 470px;
+  min-height: 22px;
+  margin-top: 18px;
+  color: #e0c16d;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 
-    .platforms {
-      margin-top: auto;
-      padding-top: 45px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 17px 27px;
-      color: #b69a56;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2px;
-    }
+.video-box {
+  display: none;
+  width: 100%;
+  max-width: 470px;
+  margin-top: 22px;
+  padding: 15px;
+  border: 1px solid rgba(195,158,75,.35);
+  border-radius: 15px;
+  background: #0a0a0a;
+  text-align: left;
+}
 
-    footer {
-      margin-top: 72px;
-      color: #777;
-      font-size: 11px;
-      letter-spacing: 3px;
-    }
+.video-box img {
+  display: none;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
 
-    footer span {
-      color: #d6b45d;
-      font-weight: 800;
-    }
+.video-title {
+  color: #f2d991;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
-    @media (max-width: 480px) {
-      .card {
-        min-height: 660px;
-        padding: 75px 20px 45px;
-        border-radius: 35px;
-      }
+.video-details {
+  color: #999;
+  font-size: 11px;
+  margin-top: 7px;
+  line-height: 1.7;
+}
 
-      .crown {
-        margin-bottom: 35px;
-      }
+.format-label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 8px;
+  color: #c8a85b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
 
-      .subtitle {
-        font-size: 10px;
-        letter-spacing: 3px;
-      }
+#formatSelect {
+  width: 100%;
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid #8d7137;
+  background: #101010;
+  color: #f4dfaa;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
 
-      .divider {
-        width: 85%;
-        margin: 32px 0;
-      }
+.download-file {
+  display: none;
+  width: 100%;
+  max-width: 470px;
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #172c20;
+  border: 1px solid #398c56;
+  color: #b8f1c7;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+}
 
-      .platforms {
-        gap: 16px 20px;
-        font-size: 10px;
-      }
+.platforms {
+  margin-top: auto;
+  padding-top: 45px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 17px 27px;
+  color: #b69a56;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
 
-      footer {
-        margin-top: 60px;
-        font-size: 9px;
-        letter-spacing: 2px;
-      }
-    }
-  </style>
+footer {
+  margin-top: 72px;
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+footer span {
+  color: #d6b45d;
+  font-weight: 800;
+}
+
+@media(max-width:480px) {
+  .card {
+    min-height: 660px;
+    padding: 75px 20px 45px;
+    border-radius: 35px;
+  }
+
+  .crown {
+    margin-bottom: 35px;
+  }
+
+  .subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+
+  .divider {
+    width: 85%;
+    margin: 32px 0;
+  }
+
+  .platforms {
+    gap: 16px 20px;
+    font-size: 10px;
+  }
+
+  footer {
+    margin-top: 60px;
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <main class="card">
+<main class="card">
 
-    <div class="crown">♛</div>
+  <div class="crown">♛</div>
 
-    <h1>PROFESSOR'S<br>TOOL</h1>
+  <h1>PROFESSOR'S<br>TOOL</h1>
 
-    <p class="subtitle">PREMIUM VIDEO DOWNLOADER</p>
+  <p class="subtitle">PREMIUM VIDEO DOWNLOADER</p>
 
-    <div class="divider"></div>
+  <div class="divider"></div>
 
-    <div class="input-wrap">
-      <input
-        type="url"
-        id="videoUrl"
-        placeholder="Paste your video link here..."
-        autocomplete="url"
-        inputmode="url"
-      >
-    </div>
+  <div class="input-wrap">
+    <input
+      type="url"
+      id="videoUrl"
+      placeholder="Paste your video link here..."
+      autocomplete="url"
+      inputmode="url"
+    >
+  </div>
 
-    <button class="download-btn" id="downloadBtn" type="button">
+  <button class="action-btn" id="infoBtn">
+    GET VIDEO
+  </button>
+
+  <div id="result" role="status" aria-live="polite"></div>
+
+  <section class="video-box" id="videoBox">
+
+    <img id="thumbnail" alt="Video thumbnail">
+
+    <div class="video-title" id="videoTitle"></div>
+
+    <div class="video-details" id="videoDetails"></div>
+
+    <label class="format-label" for="formatSelect">
+      SELECT VIDEO QUALITY
+    </label>
+
+    <select id="formatSelect"></select>
+
+    <button class="action-btn" id="downloadBtn" type="button">
       DOWNLOAD
     </button>
 
-    <div id="result" role="status" aria-live="polite"></div>
+  </section>
 
-    <div class="platforms">
-      <span>TIKTOK</span>
-      <span>INSTAGRAM</span>
-      <span>YOUTUBE</span>
-      <span>FACEBOOK</span>
-    </div>
+  <a id="downloadFile" class="download-file"
+     href="#" target="_blank" rel="noopener">
+     OPEN YOUR DOWNLOAD
+  </a>
 
-    <footer>
-      POWERED BY <span>MR.ABDULLAH</span>
-    </footer>
+  <div class="platforms">
+    <span>TIKTOK</span>
+    <span>INSTAGRAM</span>
+    <span>YOUTUBE</span>
+    <span>FACEBOOK</span>
+  </div>
 
-  </main>
+  <footer>
+    POWERED BY <span>MR.ABDULLAH</span>
+  </footer>
 
-  <script>
-    const downloadBtn = document.getElementById("downloadBtn");
-    const videoUrl = document.getElementById("videoUrl");
-    const result = document.getElementById("result");
+</main>
 
-    downloadBtn.addEventListener("click", async () => {
-      const url = videoUrl.value.trim();
+<script>
+const videoUrl = document.getElementById("videoUrl");
+const infoBtn = document.getElementById("infoBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const result = document.getElementById("result");
+const videoBox = document.getElementById("videoBox");
+const thumbnail = document.getElementById("thumbnail");
+const videoTitle = document.getElementById("videoTitle");
+const videoDetails = document.getElementById("videoDetails");
+const formatSelect = document.getElementById("formatSelect");
+const downloadFile = document.getElementById("downloadFile");
 
-      if (!url) {
-        result.textContent = "Please paste a video link first!";
-        return;
-      }
+let currentVideoUrl = "";
 
-      downloadBtn.disabled = true;
-      result.textContent = "Checking your link...";
+function showError(message) {
+  result.textContent = message;
+  result.style.color = "#ff8d8d";
+}
 
+function showMessage(message) {
+  result.textContent = message;
+  result.style.color = "#e0c16d";
+}
+
+function resetVideo() {
+  videoBox.style.display = "none";
+  downloadFile.style.display = "none";
+  thumbnail.style.display = "none";
+  formatSelect.innerHTML = "";
+}
+
+infoBtn.addEventListener("click", async () => {
+  const url = videoUrl.value.trim();
+
+  resetVideo();
+
+  if (!url) {
+    showError("Please paste a video link first!");
+    return;
+  }
+
+  try {
+    new URL(url);
+  } catch {
+    showError("Please enter a valid video URL.");
+    return;
+  }
+
+  currentVideoUrl = url;
+  infoBtn.disabled = true;
+  showMessage("Fetching video information...");
+
+  try {
+    const response = await fetch("/api/info", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ url })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || "Could not fetch video information."
+      );
+    }
+
+    videoTitle.textContent = data.title || "Untitled video";
+
+    const details = [
+      data.platform || "",
+      data.uploader || "",
+      data.duration_str || ""
+    ].filter(Boolean);
+
+    videoDetails.textContent = details.join(" • ");
+
+    if (data.thumbnail) {
       try {
-        const response = await fetch("/api/inspect", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ url })
-        });
+        const imageUrl = new URL(data.thumbnail);
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to recognize link.");
+        if (imageUrl.protocol === "https:") {
+          thumbnail.src = imageUrl.href;
+          thumbnail.style.display = "block";
         }
+      } catch {}
+    }
 
-        result.textContent =
-          data.platform.toUpperCase() +
-          " LINK RECOGNIZED SUCCESSFULLY!";
+    const formats = Array.isArray(data.formats)
+      ? data.formats
+      : [];
 
-        if (data.downloadReady === false) {
-          result.textContent +=
-            " Download engine is not connected yet.";
-        }
+    if (formats.length === 0) {
+      formats.push({
+        format_id: "best",
+        quality: "Best Available",
+        ext: "mp4",
+        filesize_str: "Unknown",
+        media_type: "video"
+      });
+    }
 
-      } catch (error) {
-        result.textContent =
-          error.message || "Connection failed. Please try again.";
-      } finally {
-        downloadBtn.disabled = false;
-      }
+    formats.forEach((format) => {
+      const option = document.createElement("option");
+
+      option.value = format.format_id || "best";
+
+      const quality = format.quality || "Available";
+      const extension = format.ext || "mp4";
+      const size = format.filesize_str || "Unknown";
+
+      option.textContent =
+        quality + " • " + extension + " • " + size;
+
+      formatSelect.appendChild(option);
     });
 
-    videoUrl.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        downloadBtn.click();
-      }
+    videoBox.style.display = "block";
+    showMessage("Video information loaded successfully!");
+
+  } catch (error) {
+    showError(error.message || "Connection failed.");
+  } finally {
+    infoBtn.disabled = false;
+  }
+});
+
+downloadBtn.addEventListener("click", async () => {
+  if (!currentVideoUrl) {
+    showError("Please get video information first.");
+    return;
+  }
+
+  const formatId = formatSelect.value;
+
+  downloadBtn.disabled = true;
+  downloadFile.style.display = "none";
+  showMessage("Preparing your download...");
+
+  try {
+    const response = await fetch("/api/download", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        url: currentVideoUrl,
+        format_id: formatId
+      })
     });
-  </script>
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || "Download request failed."
+      );
+    }
+
+    const fileUrl = new URL(data.file_url);
+
+    if (fileUrl.protocol !== "https:") {
+      throw new Error("Invalid download link.");
+    }
+
+    downloadFile.href = fileUrl.href;
+    downloadFile.textContent =
+      "DOWNLOAD READY • " +
+      (data.filename || "Open video file");
+
+    downloadFile.style.display = "block";
+
+    showMessage(
+      "Your download is ready. Tap the green link below."
+    );
+
+  } catch (error) {
+    showError(error.message || "Download failed.");
+  } finally {
+    downloadBtn.disabled = false;
+  }
+});
+
+videoUrl.addEventListener("input", () => {
+  currentVideoUrl = "";
+  resetVideo();
+  result.textContent = "";
+});
+</script>
 
 </body>
 </html>
