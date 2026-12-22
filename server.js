@@ -10,9 +10,7 @@ const DOWNLOAD_API =
   "https://social-media-downloader-nbjf.onrender.com";
 
 app.use(cors({
-  origin: [
-    "https://professorabdullah.github.io"
-  ]
+  origin: ["https://professorabdullah.github.io"]
 }));
 
 app.use(express.json({ limit: "10kb" }));
@@ -21,7 +19,6 @@ app.use(express.json({ limit: "10kb" }));
 function validVideoUrl(value) {
   try {
     const url = new URL(value);
-
     return (
       ["https:", "http:"].includes(url.protocol) &&
       !url.username &&
@@ -55,26 +52,24 @@ async function callDownloader(endpoint, payload) {
     data = JSON.parse(text);
   } catch {
     throw new Error(
-      "Downloader service returned an invalid response: " +
-      text.slice(0, 300)
+      "Invalid API response: " + text.slice(0, 300)
     );
   }
 
   if (!response.ok || data.error || data.success === false) {
     throw new Error(
       data.error || data.message ||
-      "Downloader service failed. HTTP " + response.status
+      "Downloader failed. HTTP " + response.status
     );
   }
 
   return data;
 }
 
-// TEST DOWNLOADER CONNECTION
+// API CONNECTION TEST
 app.get("/api/test-downloader", async (req, res) => {
   try {
     const response = await fetch(DOWNLOAD_API, {
-      method: "GET",
       signal: AbortSignal.timeout(30000)
     });
 
@@ -86,7 +81,6 @@ app.get("/api/test-downloader", async (req, res) => {
       apiStatus: response.ok ? "Connected" : "Response Error",
       response: body.slice(0, 500)
     });
-
   } catch (error) {
     res.status(502).json({
       success: false,
@@ -96,7 +90,45 @@ app.get("/api/test-downloader", async (req, res) => {
   }
 });
 
-// Health check
+// FACEBOOK DIRECT INFO TEST
+app.get("/api/test-facebook-info", async (req, res) => {
+  const videoUrl =
+    "https://www.facebook.com/share/r/1Dq4CpoQdt/";
+
+  try {
+    const response = await fetch(
+      DOWNLOAD_API + "/dl/info",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          url: videoUrl
+        }),
+        signal: AbortSignal.timeout(120000)
+      }
+    );
+
+    const body = await response.text();
+
+    res.status(200).json({
+      test: "Facebook Info",
+      api_http_status: response.status,
+      api_response: body.slice(0, 3000)
+    });
+
+  } catch (error) {
+    res.status(200).json({
+      test: "Facebook Info",
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// HEALTH CHECK
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -104,7 +136,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Get video information
+// GET VIDEO INFORMATION
 app.post("/api/info", async (req, res) => {
   try {
     const { url } = req.body || {};
@@ -136,7 +168,7 @@ app.post("/api/info", async (req, res) => {
   }
 });
 
-// Request video download
+// VIDEO DOWNLOAD
 app.post("/api/download", async (req, res) => {
   try {
     const { url, format_id } = req.body || {};
@@ -206,7 +238,7 @@ app.post("/api/download", async (req, res) => {
   }
 });
 
-// Serve frontend
+// SERVE FRONTEND
 app.use(express.static(path.join(__dirname)));
 
 app.get("/", (req, res) => {
@@ -215,7 +247,7 @@ app.get("/", (req, res) => {
   );
 });
 
-// Start server
+// START SERVER
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
     "PROFESSOR'S TOOL server running on port " + PORT
