@@ -55,19 +55,46 @@ async function callDownloader(endpoint, payload) {
     data = JSON.parse(text);
   } catch {
     throw new Error(
-      "Downloader service returned an invalid response."
+      "Downloader service returned an invalid response: " +
+      text.slice(0, 300)
     );
   }
 
-  if (!response.ok || data.error) {
+  if (!response.ok || data.error || data.success === false) {
     throw new Error(
       data.error || data.message ||
-      "Downloader service failed."
+      "Downloader service failed. HTTP " + response.status
     );
   }
 
   return data;
 }
+
+// TEST DOWNLOADER CONNECTION
+app.get("/api/test-downloader", async (req, res) => {
+  try {
+    const response = await fetch(DOWNLOAD_API, {
+      method: "GET",
+      signal: AbortSignal.timeout(30000)
+    });
+
+    const body = await response.text();
+
+    res.json({
+      success: response.ok,
+      status: response.status,
+      apiStatus: response.ok ? "Connected" : "Response Error",
+      response: body.slice(0, 500)
+    });
+
+  } catch (error) {
+    res.status(502).json({
+      success: false,
+      apiStatus: "Connection Failed",
+      error: error.message
+    });
+  }
+});
 
 // Health check
 app.get("/api/health", (req, res) => {
@@ -95,11 +122,13 @@ app.post("/api/info", async (req, res) => {
     );
 
     res.json({
-      success: true,
-      ...data
+      ...data,
+      success: true
     });
 
   } catch (error) {
+    console.error("INFO ERROR:", error);
+
     res.status(502).json({
       success: false,
       error: error.message
@@ -147,10 +176,7 @@ app.post("/api/download", async (req, res) => {
     let fileUrl;
 
     try {
-      fileUrl = new URL(
-        data.file_url,
-        DOWNLOAD_API
-      );
+      fileUrl = new URL(data.file_url, DOWNLOAD_API);
 
       if (
         fileUrl.protocol !== "https:" ||
@@ -171,6 +197,8 @@ app.post("/api/download", async (req, res) => {
     });
 
   } catch (error) {
+    console.error("DOWNLOAD ERROR:", error);
+
     res.status(502).json({
       success: false,
       error: error.message
