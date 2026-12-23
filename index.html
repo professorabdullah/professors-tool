@@ -1,10 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
+
 <title>PROFESSOR'S TOOL</title>
+
+<!-- PWA SETTINGS -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PROFESSOR'S TOOL">
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(ellipse at top,#252015 0%,#0b0b0b 48%,#050505 100%);color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
@@ -41,18 +53,24 @@ select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px sol
 @media(max-width:380px){.card{padding:25px 16px}.platforms{gap:7px}}
 </style>
 </head>
+
 <body>
 <main class="card">
   <div class="crown">👑</div>
   <h1>PROFESSOR'S TOOL</h1>
   <p class="subtitle">PREMIUM VIDEO DOWNLOADER</p>
   <div class="divider"></div>
+
   <p class="section-label">PASTE YOUR VIDEO LINK</p>
+
   <div class="input-wrap">
     <input type="url" id="videoUrl" placeholder="Paste YouTube, Instagram, TikTok or Facebook link..." autocomplete="off">
   </div>
+
   <button class="main-btn" id="infoBtn" type="button">GET VIDEO INFORMATION</button>
+
   <div class="result" id="result" role="status" aria-live="polite"></div>
+
   <section class="video-box" id="videoBox">
     <img class="thumbnail" id="thumbnail" alt="Video thumbnail">
     <div class="video-title" id="videoTitle"></div>
@@ -61,18 +79,20 @@ select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px sol
     <button class="download-btn" id="downloadBtn" type="button" disabled>DOWNLOAD VIDEO</button>
     <a id="downloadFile" class="download-file" href="#" target="_blank" rel="noopener">DOWNLOAD READY</a>
   </section>
-  <div class="platforms"><span>YouTube</span><span>Instagram</span><span>TikTok</span><span>Facebook</span></div>
+
+  <div class="platforms">
+    <span>YouTube</span>
+    <span>Instagram</span>
+    <span>TikTok</span>
+    <span>Facebook</span>
+  </div>
+
   <footer class="footer">POWERED BY MR.ABDULLAH</footer>
 </main>
 
 <script>
 "use strict";
 
-/*
-  ALL platforms now use the same Python downloader engine.
-  The old Facebook proxy and third-party Facebook API have been removed
-  from this frontend.
-*/
 const ENGINE_URL = "https://professors-tool-downloader-engine.onrender.com";
 
 const videoUrl = document.getElementById("videoUrl");
@@ -93,10 +113,12 @@ function showError(message) {
   result.textContent = message;
   result.style.color = "#ff8d8d";
 }
+
 function showMessage(message) {
   result.textContent = message;
   result.style.color = "#e0c16d";
 }
+
 function resetVideo() {
   videoBox.style.display = "none";
   downloadFile.style.display = "none";
@@ -108,19 +130,25 @@ function resetVideo() {
   formatSelect.innerHTML = "";
   downloadBtn.disabled = true;
 }
+
 function getPlatform(url) {
   const host = new URL(url).hostname.toLowerCase();
+
   if (host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com")) return "YouTube";
   if (host === "instagram.com" || host.endsWith(".instagram.com")) return "Instagram";
   if (host === "tiktok.com" || host.endsWith(".tiktok.com")) return "TikTok";
   if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.watch" || host.endsWith(".fb.watch")) return "Facebook";
+
   throw new Error("This platform is not supported.");
 }
+
 function getApiUrl(action) {
   return ENGINE_URL + (action === "info" ? "/dl/info" : "/dl/download");
 }
+
 async function apiRequest(url, body) {
   let response;
+
   try {
     response = await fetch(url, {
       method: "POST",
@@ -136,6 +164,7 @@ async function apiRequest(url, body) {
 
   const raw = await response.text();
   let data;
+
   try {
     data = JSON.parse(raw);
   } catch {
@@ -145,20 +174,25 @@ async function apiRequest(url, body) {
   if (!response.ok || data.success === false || data.error) {
     throw new Error("HTTP " + response.status + ": " + (data.detail || data.error || data.message || "Request failed."));
   }
+
   return data;
 }
+
 function getVideoFormats(data) {
   const formats = Array.isArray(data.formats) ? data.formats : [];
+
   return formats.filter(format => {
     const resolution = String(format.resolution || "").toLowerCase();
     const quality = String(format.quality || "").toLowerCase();
     const mediaType = String(format.media_type || "").toLowerCase();
+
     return resolution !== "audio only" && quality !== "audio only" && mediaType !== "audio";
   });
 }
 
 infoBtn.addEventListener("click", async () => {
   const url = videoUrl.value.trim();
+
   currentVideoUrl = "";
   currentPlatform = "";
   resetVideo();
@@ -170,8 +204,13 @@ infoBtn.addEventListener("click", async () => {
 
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:") throw new Error("Please enter a valid HTTPS link.");
+
+    if (parsed.protocol !== "https:") {
+      throw new Error("Please enter a valid HTTPS link.");
+    }
+
     currentPlatform = getPlatform(url);
+
   } catch (error) {
     showError(error.message || "Invalid video URL.");
     return;
@@ -185,6 +224,7 @@ infoBtn.addEventListener("click", async () => {
     const data = await apiRequest(getApiUrl("info"), { url });
 
     videoTitle.textContent = data.title || "Untitled video";
+
     videoDetails.textContent = [
       data.platform || currentPlatform,
       data.uploader || "",
@@ -194,6 +234,7 @@ infoBtn.addEventListener("click", async () => {
     if (data.thumbnail) {
       try {
         const imageUrl = new URL(data.thumbnail);
+
         if (imageUrl.protocol === "https:") {
           thumbnail.src = imageUrl.href;
           thumbnail.style.display = "block";
@@ -202,27 +243,34 @@ infoBtn.addEventListener("click", async () => {
     }
 
     const formats = getVideoFormats(data);
+
     if (!formats.length) {
       throw new Error("No downloadable video quality was returned. The engine may not support this link or returned audio-only data.");
     }
 
     formats.forEach(format => {
       const option = document.createElement("option");
+
       option.value = String(format.format_id);
+
       option.textContent =
         (format.quality || format.resolution || "Video") +
         " • " + (format.ext || "mp4") +
         " • " + (format.filesize_str || "Unknown size");
+
       formatSelect.appendChild(option);
     });
 
     videoBox.style.display = "block";
     downloadBtn.disabled = false;
+
     showMessage("Video information loaded successfully!");
+
   } catch (error) {
     currentVideoUrl = "";
     currentPlatform = "";
     showError(error.message || "Could not load video information.");
+
   } finally {
     infoBtn.disabled = false;
   }
@@ -244,17 +292,27 @@ downloadBtn.addEventListener("click", async () => {
       format_id: formatSelect.value
     });
 
-    if (!data.file_url) throw new Error("Server did not return a download link.");
+    if (!data.file_url) {
+      throw new Error("Server did not return a download link.");
+    }
 
     const fileUrl = new URL(data.file_url, ENGINE_URL);
-    if (fileUrl.protocol !== "https:") throw new Error("Invalid download link.");
+
+    if (fileUrl.protocol !== "https:") {
+      throw new Error("Invalid download link.");
+    }
 
     downloadFile.href = fileUrl.href;
-    downloadFile.textContent = "DOWNLOAD READY • " + (data.filename || "Open video file");
+
+    downloadFile.textContent =
+      "DOWNLOAD READY • " + (data.filename || "Open video file");
+
     downloadFile.style.display = "block";
     showMessage("Your download is ready!");
+
   } catch (error) {
     showError(error.message || "Download failed.");
+
   } finally {
     downloadBtn.disabled = false;
   }
@@ -267,5 +325,6 @@ videoUrl.addEventListener("input", () => {
   result.textContent = "";
 });
 </script>
+
 </body>
 </html>
