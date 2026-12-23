@@ -1,0 +1,13 @@
+{
+  "background_color": "#080808",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "PROFESSOR'S TOOL",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "PROFESSOR'S TOOL",
+  "start_url": "/professors-tool",
+  "theme_color": "#d4af37",
+  "description": "Premium Video Downloader for YouTube, Instagram, TikTok and Facebook",
+  "lang": "en"
+}
