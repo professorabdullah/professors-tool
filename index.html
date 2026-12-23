@@ -4,11 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#07111c">
 
 <title>PROFESSOR'S TOOL</title>
 
-<!-- PWA SETTINGS -->
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -19,55 +18,330 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(ellipse at top,#252015 0%,#0b0b0b 48%,#050505 100%);color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
-.card{width:100%;max-width:440px;padding:30px 23px;border-radius:22px;background:#101010;position:relative;isolation:isolate;overflow:hidden;text-align:center;box-shadow:0 15px 55px #000}
-.card::before{content:"";position:absolute;z-index:-2;inset:-100%;background:conic-gradient(transparent 0deg,#b88b29 65deg,#ffe5a0 90deg,transparent 130deg,transparent 360deg);animation:goldRotate 5s linear infinite}
-.card::after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:20px;background:#101010}
-@keyframes goldRotate{to{transform:rotate(360deg)}}
-.crown{font-size:32px;margin-bottom:10px}
-h1{font-size:clamp(25px,7vw,32px);font-weight:900;font-style:italic;letter-spacing:1px;background:linear-gradient(90deg,#ffe6a1,#bd8a25,#fff1bd);background-clip:text;-webkit-background-clip:text;color:transparent}
-.subtitle{color:#aaa;font-size:11px;letter-spacing:3px;margin-top:9px}
-.divider{height:1px;background:linear-gradient(90deg,transparent,#bd963e,transparent);margin:24px 0}
-.section-label{color:#d9bd78;font-size:12px;text-align:left;margin-bottom:12px;letter-spacing:1px}
-.input-wrap{position:relative;padding:2px;border-radius:12px;overflow:hidden;margin-bottom:17px}
-.input-wrap::before{content:"";position:absolute;width:200%;height:300%;left:-50%;top:-100%;background:conic-gradient(transparent 0deg,transparent 250deg,#00aaff 285deg,#7cf4ff 305deg,transparent 330deg,transparent 360deg);animation:neonRotate 3s linear infinite}
-@keyframes neonRotate{to{transform:rotate(360deg)}}
-.input-wrap input{position:relative;z-index:1;width:100%;height:52px;background:#080b10;border:none;outline:none;border-radius:10px;color:#fff;padding:0 14px;font-size:13px}
-input::placeholder{color:#888}
+
+:root{
+  --blue:#00baff;
+  --light:#83eaff;
+  --dark:#07111c;
+}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(2,12,20,.48),rgba(2,10,18,.76)),
+    url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2000&q=85");
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:30px 15px;
+}
+
+.card{
+  width:100%;
+  max-width:460px;
+  padding:30px 23px;
+  border-radius:23px;
+  background:rgba(4,13,24,.91);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  text-align:center;
+  box-shadow:0 15px 55px #000b;
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  z-index:-2;
+  inset:-150%;
+  background:conic-gradient(
+    transparent 0deg,
+    transparent 260deg,
+    #0066ff 290deg,
+    #00d9ff 315deg,
+    #fff 325deg,
+    #008cff 340deg,
+    transparent 360deg
+  );
+  animation:borderMove 5s linear infinite;
+}
+
+.card::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:2px;
+  border-radius:21px;
+  background:rgba(4,13,24,.97);
+}
+
+@keyframes borderMove{
+  to{transform:rotate(360deg)}
+}
+
+.crown{
+  font-size:36px;
+  margin-bottom:10px;
+  filter:drop-shadow(0 0 12px #00baff);
+}
+
+h1{
+  font-size:clamp(24px,7vw,32px);
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:1px;
+  color:#fff;
+  text-shadow:0 0 16px #00aaff88;
+}
+
+.subtitle{
+  color:#9cc9df;
+  font-size:10px;
+  letter-spacing:3px;
+  margin-top:9px;
+}
+
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,#00baff,transparent);
+  margin:24px 0;
+}
+
+.section-label{
+  color:#9bdfff;
+  font-size:11px;
+  text-align:left;
+  margin-bottom:12px;
+  letter-spacing:1.5px;
+}
+
+/* NEON INPUT */
+
+.input-wrap{
+  position:relative;
+  padding:1.5px;
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:15px;
+  background:linear-gradient(120deg,#0873aa,#00d9ff,#174d91);
+  box-shadow:0 0 12px #00baff35;
+}
+
+.input-wrap input{
+  position:relative;
+  width:100%;
+  height:52px;
+  background:#07111c;
+  border:none;
+  outline:none;
+  border-radius:11px;
+  color:white;
+  padding:0 14px;
+  font-size:13px;
+  box-shadow:inset 0 0 12px #00aaff12;
+}
+
+.input-wrap:focus-within{
+  box-shadow:0 0 8px #00baff,0 0 20px #00baff55;
+  background:linear-gradient(120deg,#00aaff,#a0f4ff,#008cff);
+}
+
+input::placeholder{color:#8299a8}
+
+/* PREMIUM SMALL BUTTON */
+
 button,select{font-family:inherit}
 button{cursor:pointer}
-.main-btn{width:100%;padding:16px;border:none;border-radius:11px;background:linear-gradient(100deg,#a87919,#ffe2a0,#b98522);color:#171008;font-weight:900;font-size:14px;letter-spacing:1px;transition:.2s}
+
+.main-btn{
+  display:block;
+  width:78%;
+  max-width:280px;
+  margin:16px auto 0;
+  padding:12px 10px;
+  border:1px solid #60dfff88;
+  border-radius:9px;
+  background:linear-gradient(110deg,#075c91,#008dcc,#075c91);
+  color:#effbff;
+  font-weight:800;
+  font-size:10px;
+  letter-spacing:1.5px;
+  box-shadow:0 0 13px #00aeff35;
+  transition:.25s ease;
+}
+
+.main-btn:hover{
+  box-shadow:0 0 22px #00aeff77;
+  transform:translateY(-2px);
+}
+
 .main-btn:active{transform:scale(.98)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.result{min-height:20px;margin-top:15px;font-size:12px;color:#e0c16d;overflow-wrap:anywhere;line-height:1.5}
-.video-box{display:none;margin-top:20px;text-align:left;padding:14px;border:1px solid #695326;border-radius:13px;background:#17140e}
-.thumbnail{display:none;width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:13px}
-.video-title{font-size:14px;font-weight:bold;line-height:1.5;color:#ffe1a0;overflow-wrap:anywhere}
-.video-details{color:#aaa;font-size:11px;margin-top:8px;line-height:1.5}
-select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px solid #81652e;color:white;border-radius:8px;outline:none}
-.download-btn{width:100%;padding:14px;margin-top:13px;border-radius:9px;background:#c69a40;border:none;color:#080808;font-weight:900}
-.download-file{display:none;margin-top:13px;text-align:center;padding:13px;background:#173b28;border:1px solid #48a56c;border-radius:9px;color:#baffd1;text-decoration:none;font-size:12px;font-weight:bold;overflow-wrap:anywhere}
-.platforms{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-top:25px;color:#b8b8b8;font-size:11px}
-.platforms span{border:1px solid #353535;border-radius:20px;padding:7px 11px}
-.footer{margin-top:27px;font-size:10px;letter-spacing:2px;color:#8c7546}
-@media(max-width:380px){.card{padding:25px 16px}.platforms{gap:7px}}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+/* RESULT MESSAGE */
+
+.result{
+  min-height:20px;
+  margin-top:15px;
+  font-size:12px;
+  color:#91dfff;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+}
+
+/* VIDEO DETAILS */
+
+.video-box{
+  display:none;
+  margin-top:20px;
+  text-align:left;
+  padding:14px;
+  border:1px solid #168bc0;
+  border-radius:13px;
+  background:rgba(5,20,32,.85);
+  box-shadow:inset 0 0 18px #00aaff0b;
+}
+
+.thumbnail{
+  display:none;
+  width:100%;
+  max-height:190px;
+  object-fit:cover;
+  border-radius:9px;
+  margin-bottom:13px;
+}
+
+.video-title{
+  font-size:14px;
+  font-weight:bold;
+  line-height:1.5;
+  color:#d9f5ff;
+  overflow-wrap:anywhere;
+}
+
+.video-details{
+  color:#9bb6c7;
+  font-size:11px;
+  margin-top:8px;
+  line-height:1.6;
+}
+
+select{
+  width:100%;
+  padding:13px;
+  margin-top:16px;
+  background:#091a29;
+  border:1px solid #168bc0;
+  color:white;
+  border-radius:8px;
+  outline:none;
+  font-size:12px;
+}
+
+.download-btn{
+  width:100%;
+  padding:14px;
+  margin-top:13px;
+  border-radius:9px;
+  background:linear-gradient(100deg,#0879ae,#70e3ff);
+  border:1px solid #a0efff;
+  color:#04121b;
+  font-weight:900;
+  font-size:12px;
+  letter-spacing:1px;
+  box-shadow:0 4px 18px #00aaff30;
+}
+
+.download-btn:active{transform:scale(.98)}
+
+.download-file{
+  display:none;
+  margin-top:13px;
+  text-align:center;
+  padding:13px;
+  background:#123b35;
+  border:1px solid #48c7a0;
+  border-radius:9px;
+  color:#baffdf;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+/* PLATFORMS */
+
+.platforms{
+  display:flex;
+  justify-content:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:25px;
+  color:#c3dce9;
+  font-size:11px;
+}
+
+.platforms span{
+  border:1px solid #16739b77;
+  border-radius:20px;
+  padding:7px 11px;
+  background:#0878aa15;
+  transition:.2s;
+}
+
+.platforms span:hover{
+  border-color:#00baff;
+  box-shadow:0 0 10px #00baff35;
+}
+
+.footer{
+  margin-top:27px;
+  font-size:10px;
+  letter-spacing:2px;
+  color:#9bbbd0;
+}
+
+.footer span{color:#68dfff;font-weight:bold}
+
+@media(max-width:420px){
+  .card{padding:26px 17px}
+  .platforms{gap:7px}
+  body{background-attachment:scroll}
+}
 </style>
 </head>
 
 <body>
 <main class="card">
+
   <div class="crown">👑</div>
   <h1>PROFESSOR'S TOOL</h1>
   <p class="subtitle">PREMIUM VIDEO DOWNLOADER</p>
+
   <div class="divider"></div>
 
   <p class="section-label">PASTE YOUR VIDEO LINK</p>
 
   <div class="input-wrap">
-    <input type="url" id="videoUrl" placeholder="Paste YouTube, Instagram, TikTok or Facebook link..." autocomplete="off">
+    <input type="url" id="videoUrl"
+      placeholder="Paste YouTube, Instagram, TikTok or Facebook link..."
+      autocomplete="off">
   </div>
 
-  <button class="main-btn" id="infoBtn" type="button">GET VIDEO INFORMATION</button>
+  <button class="main-btn" id="infoBtn" type="button">
+    GET VIDEO INFORMATION
+  </button>
 
   <div class="result" id="result" role="status" aria-live="polite"></div>
 
@@ -76,8 +350,12 @@ select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px sol
     <div class="video-title" id="videoTitle"></div>
     <div class="video-details" id="videoDetails"></div>
     <select id="formatSelect" aria-label="Select video quality"></select>
-    <button class="download-btn" id="downloadBtn" type="button" disabled>DOWNLOAD VIDEO</button>
-    <a id="downloadFile" class="download-file" href="#" target="_blank" rel="noopener">DOWNLOAD READY</a>
+    <button class="download-btn" id="downloadBtn" type="button" disabled>
+      DOWNLOAD VIDEO
+    </button>
+    <a id="downloadFile" class="download-file" href="#" target="_blank" rel="noopener">
+      DOWNLOAD READY
+    </a>
   </section>
 
   <div class="platforms">
@@ -87,7 +365,8 @@ select{width:100%;padding:13px;margin-top:16px;background:#080808;border:1px sol
     <span>Facebook</span>
   </div>
 
-  <footer class="footer">POWERED BY MR.ABDULLAH</footer>
+  <footer class="footer">POWERED BY <span>MR.ABDULLAH</span></footer>
+
 </main>
 
 <script>
@@ -116,7 +395,7 @@ function showError(message) {
 
 function showMessage(message) {
   result.textContent = message;
-  result.style.color = "#e0c16d";
+  result.style.color = "#91dfff";
 }
 
 function resetVideo() {
