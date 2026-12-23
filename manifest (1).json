@@ -1,13 +1,27 @@
+
 {
-  "background_color": "#080808",
-  "dir": "ltr",
-  "display": "standalone",
+  "id": "/professors-tool/",
   "name": "PROFESSOR'S TOOL",
-  "orientation": "portrait",
-  "scope": "/",
   "short_name": "PROFESSOR'S TOOL",
-  "start_url": "/professors-tool",
-  "theme_color": "#d4af37",
   "description": "Premium Video Downloader for YouTube, Instagram, TikTok and Facebook",
-  "lang": "en"
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/professors-tool/",
+  "scope": "/professors-tool/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#d4af37",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
